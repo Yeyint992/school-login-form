@@ -1,0 +1,402 @@
+<!-- register/register.component.html -->
+<div class="register-container">
+  <div class="register-card">
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-steps">
+        @for (step of [1,2,3,4]; track step) {
+          <div class="step-item" [class.active]="step <= currentStep()" [class.completed]="step < currentStep()">
+            <div class="step-indicator">
+              @if (step < currentStep()) {
+                <span class="step-check">✓</span>
+              } @else {
+                <span class="step-number">{{ step }}</span>
+              }
+            </div>
+            <span class="step-label">
+              @if (step === 1) { Account }
+              @if (step === 2) { Details }
+              @if (step === 3) { Organization }
+              @if (step === 4) { Confirm }2
+            </span>
+          </div>
+        }
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="(currentStep() / 4) * 100"></div>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    @if (error()) {
+      <div class="error-alert" role="alert">
+        <span class="alert-icon">⚠️</span>
+        <span class="alert-message">{{ error() }}</span>
+        <button class="alert-close" aria-label="Close">×</button>
+      </div>
+    }
+
+    <!-- Step 1: Account Type -->
+    @if (currentStep() === 1) {
+      <div class="step-content">
+        <h2 class="step-title">Choose Account Type</h2>
+        <p class="step-subtitle">Select the type of account you want to create</p>
+        
+        <form [formGroup]="accountTypeForm" class="account-type-form">
+          <div class="account-types">
+            <!-- School Option -->
+            <div class="type-card" 
+                 [class.selected]="accountTypeForm.get('tenantType')?.value === 'school'"
+                 (click)="accountTypeForm.patchValue({tenantType: 'school'})"
+                 (keydown.enter)="accountTypeForm.patchValue({tenantType: 'school'})"
+                 role="radio"
+                 [attr.aria-checked]="accountTypeForm.get('tenantType')?.value === 'school'"
+                 tabindex="0">
+              <div class="type-icon" aria-hidden="true">🏫</div>
+              <h3 class="type-name">School</h3>
+              <p class="type-desc">For educational institutions with multiple teachers and students</p>
+              <div class="type-features">
+                <span>✓ Multiple teachers</span>
+                <span>✓ Student management</span>
+                <span>✓ Course creation</span>
+              </div>
+              @if (accountTypeForm.get('tenantType')?.value === 'school') {
+                <div class="type-check" aria-hidden="true">✓</div>
+              }
+            </div>
+
+            <!-- Center Option -->
+            <div class="type-card" 
+                 [class.selected]="accountTypeForm.get('tenantType')?.value === 'center'"
+                 (click)="accountTypeForm.patchValue({tenantType: 'center'})"
+                 (keydown.enter)="accountTypeForm.patchValue({tenantType: 'center'})"
+                 role="radio"
+                 [attr.aria-checked]="accountTypeForm.get('tenantType')?.value === 'center'"
+                 tabindex="0">
+              <div class="type-icon" aria-hidden="true">🏛️</div>
+              <h3 class="type-name">Learning Center</h3>
+              <p class="type-desc">For tutoring centers and training institutes</p>
+              <div class="type-features">
+                <span>✓ Class management</span>
+                <span>✓ Schedule planning</span>
+                <span>✓ Parent communication</span>
+              </div>
+              @if (accountTypeForm.get('tenantType')?.value === 'center') {
+                <div class="type-check" aria-hidden="true">✓</div>
+              }
+            </div>
+
+            <!-- Individual Option -->
+            <div class="type-card" 
+                 [class.selected]="accountTypeForm.get('tenantType')?.value === 'individual'"
+                 (click)="accountTypeForm.patchValue({tenantType: 'individual'})"
+                 (keydown.enter)="accountTypeForm.patchValue({tenantType: 'individual'})"
+                 role="radio"
+                 [attr.aria-checked]="accountTypeForm.get('tenantType')?.value === 'individual'"
+                 tabindex="0">
+              <div class="type-icon" aria-hidden="true">👤</div>
+              <h3 class="type-name">Individual</h3>
+              <p class="type-desc">For independent teachers and tutors</p>
+              <div class="type-features">
+                <span>✓ Personal profile</span>
+                <span>✓ Course creation</span>
+                <span>✓ Student enrollment</span>
+              </div>
+              @if (accountTypeForm.get('tenantType')?.value === 'individual') {
+                <div class="type-check" aria-hidden="true">✓</div>
+              }
+            </div>
+          </div>
+        </form>
+
+        <div class="step-actions">
+          <button class="btn-primary" 
+                  [disabled]="!isStepValid()"
+                  (click)="nextStep()">
+            Continue
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Step 2: User Details -->
+    @if (currentStep() === 2) {
+      <div class="step-content">
+        <h2 class="step-title">Your Information</h2>
+        <p class="step-subtitle">Tell us about yourself</p>
+        
+        <form [formGroup]="userDetailsForm" class="register-form">
+          <!-- Name Field -->
+          <div class="form-group">
+            <label for="name" class="form-label">Full Name</label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">👤</span>
+              <input 
+                type="text" 
+                id="name"
+                formControlName="name"
+                class="form-input"
+                placeholder="Enter your full name"
+                [class.input-error]="userDetailsForm.get('name')?.invalid && userDetailsForm.get('name')?.touched"
+                autocomplete="name"
+              />
+            </div>
+            @if (userDetailsForm.get('name')?.invalid && userDetailsForm.get('name')?.touched) {
+              <div class="error-message">
+                @if (userDetailsForm.get('name')?.errors?.['required']) {
+                  Name is required
+                }
+                @if (userDetailsForm.get('name')?.errors?.['minlength']) {
+                  Name must be at least 2 characters
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Email Field - No availability check -->
+          <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">✉️</span>
+              <input 
+                type="email" 
+                id="email"
+                formControlName="email"
+                class="form-input"
+                placeholder="Enter your email"
+                [class.input-error]="isEmailInvalid()"
+                autocomplete="email"
+              />
+            </div>
+            @if (userDetailsForm.get('email')?.invalid && userDetailsForm.get('email')?.touched) {
+              <div class="error-message">
+                @if (userDetailsForm.get('email')?.errors?.['required']) {
+                  Email is required
+                }
+                @if (userDetailsForm.get('email')?.errors?.['email']) {
+                  Please enter a valid email
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Password Field -->
+          <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">🔒</span>
+              <input 
+                [type]="showPassword() ? 'text' : 'password'"
+                id="password"
+                formControlName="password"
+                class="form-input"
+                placeholder="Create a password"
+                [class.input-error]="isPasswordInvalid()"
+                autocomplete="new-password"
+              />
+              <button 
+                type="button"
+                class="password-toggle"
+                (click)="togglePassword()"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              >
+                {{ showPassword() ? '👁️' : '👁️‍🗨️' }}
+              </button>
+            </div>
+            <app-password-strength 
+              [password]="userDetailsForm.get('password')?.value || ''">
+            </app-password-strength>
+            @if (userDetailsForm.get('password')?.invalid && userDetailsForm.get('password')?.touched) {
+              <div class="error-message">
+                @if (userDetailsForm.get('password')?.errors?.['required']) {
+                  Password is required
+                }
+                @if (userDetailsForm.get('password')?.errors?.['minlength']) {
+                  Password must be at least 8 characters
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label for="confirmPassword" class="form-label">Confirm Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">🔒</span>
+              <input 
+                [type]="showConfirmPassword() ? 'text' : 'password'"
+                id="confirmPassword"
+                formControlName="confirmPassword"
+                class="form-input"
+                placeholder="Confirm your password"
+                [class.input-error]="!doPasswordsMatch() && userDetailsForm.get('confirmPassword')?.touched"
+                autocomplete="new-password"
+              />
+              <button 
+                type="button"
+                class="password-toggle"
+                (click)="toggleConfirmPassword()"
+                [attr.aria-label]="showConfirmPassword() ? 'Hide password' : 'Show password'"
+              >
+                {{ showConfirmPassword() ? '👁️' : '👁️‍🗨️' }}
+              </button>
+            </div>
+            @if (!doPasswordsMatch() && userDetailsForm.get('confirmPassword')?.touched) {
+              <div class="error-message">
+                Passwords do not match
+              </div>
+            }
+          </div>
+        </form>
+
+        <div class="step-actions">
+          <button class="btn-secondary" (click)="previousStep()">Back</button>
+          <button class="btn-primary" 
+                  [disabled]="!isStepValid()"
+                  (click)="nextStep()">
+            Continue
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Step 3: Organization Details -->
+    @if (currentStep() === 3 && showOrganizationStep()) {
+      <div class="step-content">
+        <h2 class="step-title">Organization Details</h2>
+        <p class="step-subtitle">Tell us about your organization</p>
+        
+        <form [formGroup]="organizationForm" class="register-form">
+          <div class="form-group">
+            <label for="organizationName" class="form-label">Organization Name</label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">🏢</span>
+              <input 
+                type="text" 
+                id="organizationName"
+                formControlName="organizationName"
+                class="form-input"
+                placeholder="Enter organization name"
+                [class.input-error]="organizationForm.get('organizationName')?.invalid && organizationForm.get('organizationName')?.touched"
+              />
+            </div>
+            @if (organizationForm.get('organizationName')?.invalid && organizationForm.get('organizationName')?.touched) {
+              <div class="error-message">
+                Organization name is required
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="adminEmail" class="form-label">Admin Email</label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">👑</span>
+              <input 
+                type="email" 
+                id="adminEmail"
+                formControlName="adminEmail"
+                class="form-input"
+                placeholder="Enter admin email"
+                [class.input-error]="organizationForm.get('adminEmail')?.invalid && organizationForm.get('adminEmail')?.touched"
+              />
+            </div>
+            @if (organizationForm.get('adminEmail')?.invalid && organizationForm.get('adminEmail')?.touched) {
+              <div class="error-message">
+                @if (organizationForm.get('adminEmail')?.errors?.['required']) {
+                  Admin email is required
+                }
+                @if (organizationForm.get('adminEmail')?.errors?.['email']) {
+                  Please enter a valid email
+                }
+              </div>
+            }
+          </div>
+        </form>
+
+        <div class="step-actions">
+          <button class="btn-secondary" (click)="previousStep()">Back</button>
+          <button class="btn-primary" 
+                  [disabled]="!isStepValid()"
+                  (click)="nextStep()">
+            Continue
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Step 4: Confirmation -->
+    @if (currentStep() === 4) {
+      <div class="step-content">
+        <div class="success-icon" aria-hidden="true">✨</div>
+        <h2 class="step-title">Almost There!</h2>
+        <p class="step-subtitle">Please review your information</p>
+
+        <div class="summary-card">
+          <div class="summary-section">
+            <h3 class="summary-title">Account Type</h3>
+            <div class="summary-item">
+              <span class="summary-label">Type:</span>
+              <span class="summary-value">{{ accountTypeForm.value.tenantType | titlecase }}</span>
+            </div>
+          </div>
+
+          <div class="summary-section">
+            <h3 class="summary-title">Personal Information</h3>
+            <div class="summary-item">
+              <span class="summary-label">Name:</span>
+              <span class="summary-value">{{ userDetailsForm.value.name }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Email:</span>
+              <span class="summary-value">{{ userDetailsForm.value.email }}</span>
+            </div>
+          </div>
+
+          @if (showOrganizationStep()) {
+            <div class="summary-section">
+              <h3 class="summary-title">Organization</h3>
+              <div class="summary-item">
+                <span class="summary-label">Name:</span>
+                <span class="summary-value">{{ organizationForm.value.organizationName }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Admin Email:</span>
+                <span class="summary-value">{{ organizationForm.value.adminEmail }}</span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="terms-section">
+          <label class="checkbox-container">
+            <input 
+              type="checkbox" 
+              [checked]="acceptTerms()" 
+              (change)="acceptTerms.set($any($event.target).checked)"
+              aria-label="Accept terms and conditions"
+            >
+            <span class="checkmark"></span>
+            <span class="terms-text">
+              I agree to the <a href="#" target="_blank">Terms of Service</a> and 
+              <a href="#" target="_blank">Privacy Policy</a>
+            </span>
+          </label>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn-secondary" (click)="previousStep()">Back</button>
+          <button class="btn-primary" 
+                  [disabled]="!isStepValid() || isLoading()"
+                  (click)="onSubmit()">
+            @if (isLoading()) {
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Creating Account...</span>
+            } @else {
+              <span>Create Account</span>
+            }
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

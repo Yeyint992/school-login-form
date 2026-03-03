@@ -1,0 +1,5 @@
+<!-- shared/components/status-badge/status-badge.component.html -->
+<span [class]="getStatusClass()">
+  <span class="status-icon">{{ getStatusIcon() }}</span>
+  <span class="status-text">{{ status | titlecase }}</span>
+</span>

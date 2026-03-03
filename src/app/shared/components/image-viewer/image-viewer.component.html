@@ -1,0 +1,37 @@
+<!-- shared/components/image-viewer/image-viewer.component.html -->
+<div class="viewer-overlay" (click)="onClose()">
+  <div class="viewer-container" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="viewer-header">
+      <h3 class="viewer-title">{{ title }}</h3>
+      <button class="close-btn" (click)="onClose()">×</button>
+    </div>
+
+    <!-- Image Container -->
+    <div class="image-container">
+      <img [src]="imageUrl" 
+           [style.transform]="'scale(' + zoomLevel + ') rotate(' + rotation + 'deg)'"
+           class="viewer-image"
+           alt="Payment screenshot">
+    </div>
+
+    <!-- Controls -->
+    <div class="viewer-controls">
+      <button class="control-btn" (click)="zoomOut()" title="Zoom Out">
+        🔍-
+      </button>
+      <button class="control-btn" (click)="resetZoom()" title="Reset Zoom">
+        ↺
+      </button>
+      <button class="control-btn" (click)="zoomIn()" title="Zoom In">
+        🔍+
+      </button>
+      <button class="control-btn" (click)="rotate()" title="Rotate">
+        🔄
+      </button>
+      <button class="control-btn" (click)="download()" title="Download">
+        ⬇️
+      </button>
+    </div>
+  </div>
+</div>

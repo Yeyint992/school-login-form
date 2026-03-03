@@ -1,0 +1,204 @@
+<!-- login/login.component.html -->
+<div class="login-container">
+  <!-- Left Section - Login Form -->
+  <div class="login-form-section">
+    <div class="form-wrapper">
+      <!-- Header -->
+      <div class="header">
+        <div class="logo">
+          <span class="logo-icon">📚</span>
+        </div>
+        <h1 class="title">Welcome Back!</h1>
+        <p class="subtitle">Sign in to continue your learning journey</p>
+      </div>
+
+      <!-- Error Message -->
+      @if (error()) {
+        <div class="error-alert" role="alert">
+          <span class="alert-icon">⚠️</span>
+          <span class="alert-message">{{ error() }}</span>
+          <button class="alert-close" aria-label="Close">×</button>
+        </div>
+      }
+
+      <!-- Login Form -->
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="form" novalidate>
+        <!-- Email Field -->
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <div class="input-wrapper">
+            <span class="input-icon" aria-hidden="true">✉️</span>
+            <input 
+              type="email" 
+              id="email"
+              name="email"
+              formControlName="email"
+              placeholder="Enter your email"
+              class="form-input"
+              [class.input-error]="isEmailInvalid()"
+              autocomplete="email"
+              aria-describedby="email-error"
+              [attr.aria-invalid]="isEmailInvalid()"
+            />
+          </div>
+          @if (isEmailInvalid()) {
+            <div id="email-error" class="error-message" role="alert">
+              @if (loginForm.get('email')?.errors?.['required']) {
+                <span>Email is required</span>
+              }
+              @if (loginForm.get('email')?.errors?.['email']) {
+                <span>Please enter a valid email address</span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon" aria-hidden="true">🔒</span>
+            <input 
+              [type]="showPassword() ? 'text' : 'password'"
+              id="password"
+              name="password"
+              formControlName="password"
+              placeholder="Enter your password"
+              class="form-input"
+              [class.input-error]="isPasswordInvalid()"
+              autocomplete="current-password"
+              aria-describedby="password-error"
+              [attr.aria-invalid]="isPasswordInvalid()"
+            />
+            <button 
+              type="button"
+              class="password-toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+              {{ showPassword() ? '👁️' : '👁️‍🗨️' }}
+            </button>
+          </div>
+          @if (isPasswordInvalid()) {
+            <div id="password-error" class="error-message" role="alert">
+              @if (loginForm.get('password')?.errors?.['required']) {
+                <span>Password is required</span>
+              }
+              @if (loginForm.get('password')?.errors?.['minlength']) {
+                <span>Password must be at least 6 characters</span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Form Options -->
+        <div class="form-options">
+          <label class="checkbox-container">
+            <input 
+              type="checkbox" 
+              formControlName="rememberMe"
+              (change)="rememberMe.set($any($event.target).checked)"
+              aria-label="Remember me"
+            >
+            <span class="checkmark"></span>
+            <span class="checkbox-label">Remember me</span>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          type="submit" 
+          class="submit-button"
+          [disabled]="loginForm.invalid || isLoading()"
+          [attr.aria-busy]="isLoading()"
+        >
+          @if (isLoading()) {
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Signing in...</span>
+          } @else {
+            <span>Sign In</span>
+          }
+        </button>
+
+        <!-- Demo Credentials -->
+        <div class="demo-section">
+          <p class="demo-title">Demo Credentials:</p>
+          <div class="demo-buttons">
+            <button 
+              type="button" 
+              class="demo-btn admin" 
+              (click)="fillDemoCredentials('admin')"
+              [disabled]="isLoading()"
+            >
+              Admin
+            </button>
+            <button 
+              type="button" 
+              class="demo-btn teacher" 
+              (click)="fillDemoCredentials('teacher')"
+              [disabled]="isLoading()"
+            >
+              Teacher
+            </button>
+            <button 
+              type="button" 
+              class="demo-btn student" 
+              (click)="fillDemoCredentials('student')"
+              [disabled]="isLoading()"
+            >
+              Student
+            </button>
+          </div>
+        </div>
+
+        <!-- Register Link -->
+        <div class="register-link">
+          Don't have an account? 
+          <a routerLink="/auth/register">Create account</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right Section - Hero/Branding -->
+  <div class="hero-section" aria-label="Feature highlights">
+    <div class="hero-content">
+      <h2 class="hero-title">Empower Your Learning</h2>
+      <p class="hero-subtitle">Join thousands of students and educators worldwide</p>
+      
+      <div class="features">
+        <div class="feature-item">
+          <span class="feature-icon" aria-hidden="true">🏫</span>
+          <div class="feature-text">
+            <h3>For Schools & Centers</h3>
+            <p>Complete management system for educational institutions</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <span class="feature-icon" aria-hidden="true">👨‍🏫</span>
+          <div class="feature-text">
+            <h3>For Teachers</h3>
+            <p>Create and manage courses with powerful tools</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <span class="feature-icon" aria-hidden="true">📝</span>
+          <div class="feature-text">
+            <h3>For Students</h3>
+            <p>Access quality education anytime, anywhere</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <span class="feature-icon" aria-hidden="true">💰</span>
+          <div class="feature-text">
+            <h3>Payment Integration</h3>
+            <p>Secure and seamless payment processing</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
